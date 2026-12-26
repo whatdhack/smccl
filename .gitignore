@@ -1,0 +1,7 @@
+build/
+build.log
+__pycache__/
+*.pyc
+.pytest_cache/
+modal/results/nsys/
+paper/figures/*.pdf

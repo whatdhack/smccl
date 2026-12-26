@@ -1,0 +1,282 @@
+{
+ "training": {
+  "model": "16 layers, d 1024, 16 heads, sequence 512, batch 16, fp32",
+  "date": "2026-12-11, green contexts 2026-12-14",
+  "runs": [
+   {
+    "schedule": "1f1b",
+    "chunks": 1,
+    "ranks": 2,
+    "micro": 8,
+    "identical": [
+     "NCCL",
+     "cooperative",
+     "green contexts",
+     "process per rank"
+    ],
+    "loss_hex": "0x1.6623620000000p+2",
+    "digest": [
+     "ed62c3ce221195d7",
+     "b67681df729ab06d"
+    ]
+   },
+   {
+    "schedule": "1f1b",
+    "chunks": 1,
+    "ranks": 2,
+    "micro": 16,
+    "identical": [
+     "NCCL",
+     "cooperative",
+     "green contexts",
+     "process per rank"
+    ],
+    "loss_hex": "0x1.6623620000000p+2",
+    "digest": [
+     "77748495707d5f4f",
+     "1242637dda0f24ec"
+    ]
+   },
+   {
+    "schedule": "1f1b",
+    "chunks": 1,
+    "ranks": 4,
+    "micro": 8,
+    "identical": [
+     "NCCL",
+     "cooperative",
+     "green contexts",
+     "process per rank"
+    ],
+    "loss_hex": "0x1.6623620000000p+2",
+    "digest": [
+     "74ef97e5c9371cbc",
+     "1c111b76d6703b93",
+     "dd13254090a9d098",
+     "7afef270a73344ef"
+    ]
+   },
+   {
+    "schedule": "1f1b",
+    "chunks": 1,
+    "ranks": 4,
+    "micro": 16,
+    "identical": [
+     "NCCL",
+     "cooperative",
+     "green contexts",
+     "process per rank"
+    ],
+    "loss_hex": "0x1.6623620000000p+2",
+    "digest": [
+     "216173aad57abaea",
+     "b07481067f58c215",
+     "259e5556f4b1a7bd",
+     "bfb06afe615e2467"
+    ]
+   },
+   {
+    "schedule": "1f1b",
+    "chunks": 1,
+    "ranks": 8,
+    "micro": 8,
+    "identical": [
+     "NCCL",
+     "cooperative",
+     "green contexts",
+     "process per rank"
+    ],
+    "loss_hex": "0x1.6623620000000p+2",
+    "digest": [
+     "fde02fc887487795",
+     "75d25bf1c36044fd",
+     "276eca389a37e230",
+     "dbb9e9b5a0ab2e1c",
+     "2550b8a82255be6e",
+     "c4852a780f5692eb",
+     "a9dff6a396a8a76e",
+     "d15a0bc08de88a63"
+    ]
+   },
+   {
+    "schedule": "1f1b",
+    "chunks": 1,
+    "ranks": 8,
+    "micro": 16,
+    "identical": [
+     "NCCL",
+     "cooperative",
+     "green contexts",
+     "process per rank"
+    ],
+    "loss_hex": "0x1.6623620000000p+2",
+    "digest": [
+     "b672ee27d09d0c4a",
+     "2423752f1f582c8e",
+     "45230d9e8c809f86",
+     "2e8ab87af337dc63",
+     "fc9b54feac00a8ff",
+     "0567c9b53add0ded",
+     "3bc2fe1ffece14be",
+     "6b0e766739bf6e97"
+    ]
+   },
+   {
+    "schedule": "interleaved",
+    "chunks": 2,
+    "ranks": 2,
+    "micro": 8,
+    "identical": [
+     "NCCL",
+     "cooperative",
+     "green contexts",
+     "process per rank"
+    ],
+    "loss_hex": "0x1.6623620000000p+2",
+    "digest": [
+     "bb139ebce7f33d04",
+     "adddcd714b2237fa"
+    ]
+   },
+   {
+    "schedule": "interleaved",
+    "chunks": 2,
+    "ranks": 2,
+    "micro": 16,
+    "identical": [
+     "NCCL",
+     "cooperative",
+     "green contexts",
+     "process per rank"
+    ],
+    "loss_hex": "0x1.6623620000000p+2",
+    "digest": [
+     "301adda8c2898efe",
+     "c58f8a7f4a360418"
+    ]
+   },
+   {
+    "schedule": "interleaved",
+    "chunks": 2,
+    "ranks": 4,
+    "micro": 8,
+    "identical": [
+     "NCCL",
+     "cooperative",
+     "green contexts",
+     "process per rank"
+    ],
+    "loss_hex": "0x1.6623620000000p+2",
+    "digest": [
+     "d58a6b1960b9eace",
+     "c3dc59f180dac370",
+     "c1c1007628b954e2",
+     "3d8bf07e5adb41fb"
+    ]
+   },
+   {
+    "schedule": "interleaved",
+    "chunks": 2,
+    "ranks": 4,
+    "micro": 16,
+    "identical": [
+     "NCCL",
+     "cooperative",
+     "green contexts",
+     "process per rank"
+    ],
+    "loss_hex": "0x1.6623620000000p+2",
+    "digest": [
+     "82b3982266f50889",
+     "62aea560c1a34180",
+     "81eeca3dfd88b9c5",
+     "0b3b001163bfe072"
+    ]
+   },
+   {
+    "schedule": "interleaved",
+    "chunks": 2,
+    "ranks": 8,
+    "micro": 8,
+    "identical": [
+     "NCCL",
+     "cooperative",
+     "green contexts",
+     "process per rank"
+    ],
+    "loss_hex": "0x1.6623620000000p+2",
+    "digest": [
+     "48f0d6bc07cc34cf",
+     "643b854ec4e6dd61",
+     "2408f6b733e67329",
+     "617b0bd0725fcd45",
+     "559846e874d8cfb9",
+     "0bfac57e29ae7971",
+     "7bf19e969e4c7cd4",
+     "9c7766a334e90292"
+    ]
+   },
+   {
+    "schedule": "interleaved",
+    "chunks": 2,
+    "ranks": 8,
+    "micro": 16,
+    "identical": [
+     "NCCL",
+     "cooperative",
+     "green contexts",
+     "process per rank"
+    ],
+    "loss_hex": "0x1.6623620000000p+2",
+    "digest": [
+     "c60af54e1872dc8b",
+     "98569a9870ca7456",
+     "b98f4fad30880563",
+     "df9350256c1ec1f5",
+     "e7b5cdba870c393a",
+     "e8c18db6cedcfb3a",
+     "a52d9d8cee4b975b",
+     "af28ade76f178c36"
+    ]
+   }
+  ]
+ },
+ "inference": {
+  "model": "16 blocks, d 1024, 16 heads, sequence 512, batch 16, fp32",
+  "date": "2026-12-11, green contexts 2026-12-13",
+  "runs": [
+   {
+    "micro": 8,
+    "runs": [
+     "NCCL, 2 ranks",
+     "NCCL, 4 ranks",
+     "NCCL, 8 ranks",
+     "green contexts, 2 ranks",
+     "green contexts, 4 ranks",
+     "green contexts, 8 ranks",
+     "one rank",
+     "process per rank, 2 ranks",
+     "process per rank, 4 ranks",
+     "process per rank, 8 ranks"
+    ],
+    "hash": "83cfab0f1a7ed860"
+   },
+   {
+    "micro": 16,
+    "runs": [
+     "NCCL, 2 ranks",
+     "NCCL, 4 ranks",
+     "NCCL, 8 ranks",
+     "green contexts, 2 ranks",
+     "green contexts, 4 ranks",
+     "green contexts, 8 ranks",
+     "one rank",
+     "process per rank, 2 ranks",
+     "process per rank, 4 ranks",
+     "process per rank, 8 ranks"
+    ],
+    "hash": "83cfab0f1a7ed860"
+   }
+  ]
+ }
+}

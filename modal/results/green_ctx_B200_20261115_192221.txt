@@ -1,0 +1,16 @@
+# NVIDIA B200, 610.57.04, GPU-e93a8963-a4b0-8ce1-c138-39a2621631ff
+device NVIDIA B200, sm_100, 148 SMs, driver 13030, runtime 13000
+1. SM resource: 148 SMs; smallest set the driver allows: 8 SMs (15 sets)
+   rank 0: 72 SMs, rank 1: 72 SMs, left over: 4 SMs  ok
+2. SMs used: rank 0 72 (of 72), rank 1 72 (of 72), sets disjoint: yes  ok
+3. cudaMalloc memory from the primary context used by both green contexts  ok
+4. event recorded on rank 0's stream, waited on by rank 1's: ok
+5. rank 0 spins until rank 1, launched after it, sets a flag (each case run twice)
+   green contexts, rank 0 grid 144 x 1024 (fills its own SMs): rank 1 ran: yes (20.3 ms)  ok
+   green contexts, rank 0 grid 296 x 1024 (more CTAs than its SMs hold): rank 1 ran: yes (20.5 ms)
+   ordinary streams (control), rank 0 grid 296 x 1024 (fills the GPU): rank 1 never got an SM, rank 0 timed out (2000.0 ms)
+   green contexts, rank 0 grid 144 x 1024 (fills its own SMs): rank 1 ran: yes (20.9 ms)  ok
+   green contexts, rank 0 grid 296 x 1024 (more CTAs than its SMs hold): rank 1 ran: yes (20.3 ms)
+   ordinary streams (control), rank 0 grid 296 x 1024 (fills the GPU): rank 1 never got an SM, rank 0 timed out (2000.0 ms)
+6. ping-pong, 2000 iterations, each rank launching from its own thread: 4.38 us per iteration  ok
+done

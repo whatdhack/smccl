@@ -1,0 +1,39 @@
+[
+ {
+  "variant": "dense",
+  "mode": "dense",
+  "dtype": "bf16",
+  "step_ms": 3.970197000001008,
+  "tokens_per_s": 515843.4203641482,
+  "host_ms": 3.9577680000064674,
+  "compute_ms": 3.970197000001008,
+  "compute_host_ms": 3.9577680000064674,
+  "exposed_ms": 0.0,
+  "coll_ms": 0.0,
+  "overlap": null,
+  "calls": 0,
+  "gpu": "NVIDIA B200",
+  "ranks": 16,
+  "tp": 8,
+  "pct": null
+ },
+ {
+  "variant": "tp_allreduce",
+  "mode": "coop",
+  "dtype": "bf16",
+  "step_ms": 10.064488000011806,
+  "tokens_per_s": 203487.74820910886,
+  "host_ms": 7.753097000005482,
+  "compute_ms": 6.01303100000905,
+  "compute_host_ms": 5.545433999998295,
+  "exposed_ms": 4.051457000002756,
+  "coll_ms": 4.122720018029213,
+  "overlap": 0.017285437214948907,
+  "calls": 27,
+  "graph": false,
+  "gpu": "NVIDIA B200",
+  "ranks": 16,
+  "tp": 8,
+  "pct": null
+ }
+]

@@ -1,0 +1,29 @@
+# nccl-tests version 2.22.0 (826b3e6) nccl-headers=23203 nccl-library=23203
+# Collective test starting: reduce_scatter_perf
+# nThread 1 nGpus 1 minBytes 8 maxBytes 268435456 step: 4(factor) warmup iters: 5 iters: 20 agg iters: 1 validation: 1 graph: 0 unalign: 0
+#
+# Using devices
+#  Rank  0 Group  0 Pid 3976855 on     sprksg device  0 [000f:01:00] NVIDIA GB10
+#
+#                                                              out-of-place                       in-place
+#       size         count      type   redop    root     time   algbw   busbw  #wrong     time   algbw   busbw  #wrong
+#        (B)    (elements)                               (us)  (GB/s)  (GB/s)             (us)  (GB/s)  (GB/s)        
+           0             0     float     sum      -1     1.01    0.00    0.00       0     1.13    0.00    0.00       0
+           0             0     float     sum      -1     1.00    0.00    0.00       0     0.96    0.00    0.00       0
+         128             4     float     sum      -1    58.21    0.00    0.00       0    57.03    0.00    0.00       0
+         512            16     float     sum      -1    58.41    0.01    0.01       0    58.17    0.01    0.01       0
+        2048            64     float     sum      -1    58.30    0.04    0.03       0    58.12    0.04    0.03       0
+        8192           256     float     sum      -1    58.92    0.14    0.12       0    57.58    0.14    0.12       0
+       32768          1024     float     sum      -1    60.29    0.54    0.48       0    61.59    0.53    0.47       0
+      131072          4096     float     sum      -1    65.06    2.01    1.76       0    64.19    2.04    1.79       0
+      524288         16384     float     sum      -1    82.91    6.32    5.53       0    82.28    6.37    5.58       0
+     2097152         65536     float     sum      -1   157.19   13.34   11.67       0   154.04   13.61   11.91       0
+     8388608        262144     float     sum      -1   689.50   12.17   10.65       0   643.33   13.04   11.41       0
+    33554432       1048576     float     sum      -1  3045.61   11.02    9.64       0  2987.51   11.23    9.83       0
+   134217728       4194304     float     sum      -1  11753.8   11.42    9.99       0  11867.1   11.31    9.90       0
+# Out of bounds values : 0 OK
+# Avg bus bandwidth    : 3.88166 
+#
+# Collective test concluded: reduce_scatter_perf
+#
+

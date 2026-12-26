@@ -1,0 +1,29 @@
+# nccl-tests version 2.22.0 (826b3e6) nccl-headers=23203 nccl-library=23203
+# Collective test starting: broadcast_perf
+# nThread 1 nGpus 1 minBytes 8 maxBytes 268435456 step: 4(factor) warmup iters: 5 iters: 20 agg iters: 1 validation: 1 graph: 0 unalign: 0
+#
+# Using devices
+#  Rank  0 Group  0 Pid 3977721 on     sprksg device  0 [000f:01:00] NVIDIA GB10
+#
+#                                                              out-of-place                       in-place
+#       size         count      type   redop    root     time   algbw   busbw  #wrong     time   algbw   busbw  #wrong
+#        (B)    (elements)                               (us)  (GB/s)  (GB/s)             (us)  (GB/s)  (GB/s)        
+           8             2     float    none       0    79.72    0.00    0.00       0   128.93    0.00    0.00       0
+          32             8     float    none       0   113.22    0.00    0.00       0   113.01    0.00    0.00       0
+         128            32     float    none       0    80.99    0.00    0.00       0    80.45    0.00    0.00       0
+         512           128     float    none       0    80.87    0.01    0.01       0    80.54    0.01    0.01       0
+        2048           512     float    none       0   113.21    0.02    0.02       0    80.14    0.03    0.03       0
+        8192          2048     float    none       0    80.28    0.10    0.10       0    78.56    0.10    0.10       0
+       32768          8192     float    none       0    79.73    0.41    0.41       0    79.80    0.41    0.41       0
+      131072         32768     float    none       0   116.08    1.13    1.13       0    83.00    1.58    1.58       0
+      524288        131072     float    none       0   123.78    4.24    4.24       0   147.48    3.55    3.55       0
+     2097152        524288     float    none       0   336.93    6.22    6.22       0   334.79    6.26    6.26       0
+     8388608       2097152     float    none       0  1341.27    6.25    6.25       0  1301.84    6.44    6.44       0
+    33554432       8388608     float    none       0  5344.62    6.28    6.28       0  5861.05    5.72    5.72       0
+   134217728      33554432     float    none       0  21400.4    6.27    6.27       0  20907.3    6.42    6.42       0
+# Out of bounds values : 0 OK
+# Avg bus bandwidth    : 2.36414 
+#
+# Collective test concluded: broadcast_perf
+#
+

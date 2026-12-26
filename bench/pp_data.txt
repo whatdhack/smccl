@@ -1,0 +1,328 @@
+# smccl
+
+NCCL collectives on one GPU, with each rank mapped to a set of SMs.
+
+NCCL's device code (algorithms, primitives, protocols) is compiled unmodified
+from `third_party/nccl` (NCCL 2.32.3). A single cooperative kernel launch runs
+every rank: `blockIdx.y` is the rank, `blockIdx.x` is the NCCL channel. A host
+shim replaces NCCL's init, topology, transport and enqueue code.
+
+## Mapping
+
+| NCCL | smccl |
+|---|---|
+| GPU / rank | `nChannels` CTAs, one per SM |
+| channel | one CTA (`blockIdx.x`) |
+| communicator | `smcclComm`: one `ncclKernelComm` + `ncclDevChannel`s per rank, built by `csrc/comm.cu` |
+| connector (`ncclConnInfo`) | p2p layout in global memory: sender's head, receiver's tail and buffers |
+| node, localRank, localRanks | nodes of `localRanks` consecutive ranks (`nNodes = nRanks / localRanks`); rank r is on node `r / localRanks` with localRank `r % localRanks`; sets the tree and PAT topology |
+| `ncclCommSplit(color, key)`, `splitShare` | `smcclCommSplit`; Python `Comm.split(color, key)` for all ranks at once |
+| group call (`ncclGroupStart/End`) | `smcclGroupStart/End`: collectives of several communicators fused into one launch |
+| kernel launch per rank | one launch for all ranks; `ncclKernelMain` gets `args + blockIdx.y * 4096` |
+| one NCCL CTA per SM (registers, shared memory) | one CTA per SM enforced: `__launch_bounds__(NCCL_MAX_NTHREADS, 1)` and shared-memory padding |
+
+## Layout
+
+```
+third_party/nccl/   files copied verbatim from NVIDIA/nccl 2.32.3 (see UPSTREAM, LICENSE.txt):
+                    device code, and the device API headers (nccl_device.h, nccl_device/)
+csrc/gen_kernels.py generates build/gen/k_*.cu (as NCCL's generate.py): one translation unit
+                    per collective, reduction operator and data type, each wrapping ncclKernelMain
+csrc/k_common.cu    ncclShmem, function table (NCCL's common.cu / generated table)
+csrc/comm.cu        host shim: topology, connectors, channel partition, chunk size, launch
+csrc/trees.cu       compiles NCCL's graph/trees.cc (double binary tree)
+csrc/nccl_api.cu    NCCL API (ncclCommInitRank, ncclCommSplit, collectives, group calls) on smccl
+csrc/launcher.cu    runs NCCL application code with one thread per rank (torchrun's role)
+examples/           NCCL application code, built unchanged: nccl_app.cu (nccl_notes.md
+                    section 1), nccl_perf.cu (nccl-tests style benchmark)
+modal/              nccl_perf with NCCL on 2 and 4 GPUs vs smccl on 1 GPU, on Modal
+smccl/__init__.py   ctypes bindings for torch tensors
+smccl/tp.py, gpt.py tensor-parallel layers, GPT TP x DP model, bf16 main parameters (plans.md)
+tests/              correctness against torch and numpy (test_dtypes.py: data types and
+                    operators; test_split.py: split, group calls; test_gpt*.py: GPT step)
+scripts/nccl_tests.py  runs NVIDIA/nccl-tests binaries unchanged, one process per rank under MPS
+bench/              bandwidth sweep (bench.py), training-step harness (step_bench.py),
+                    bf16 reduction error (reduction_error.py); results/
+nccl_notes.md       NCCL architecture notes, NCCL terminology, mapping to smccl
+plans.md            plan for running a GPT training step on smccl
+```
+
+## Build and run
+
+```
+source ~/miniforge3/bin/activate inference   # torch + CUDA 13, sm_121
+make -j20                                     # build/libsmccl.so (514 kernels, about a minute)
+python tests/test_collectives.py              # correctness sweep
+python tests/test_dtypes.py                   # every data type and reduction operator
+python tests/test_split.py                    # communicator split, group calls
+make nccl-tests                               # NVIDIA/nccl-tests from ~/ai/nccl-tests (NCCL_TESTS=...)
+python scripts/nccl_tests.py --ranks 8 all_reduce_perf -b 8 -e 128M -f 4 -c 1
+python bench/step_bench.py --dtype bf16       # GPT step, every TP variant (--mode ppr)
+./build/test_nccl_api --ranks 16 --local-ranks 8   # NCCL API, with result checks
+./build/nccl_app --ranks 16 --local-ranks 8        # nccl_notes.md example, unchanged
+./build/nccl_perf --ranks 4 --local-ranks 4        # benchmark (PERF_* variables, see the source)
+python bench/bench.py --ranks 8 --coll all_reduce  # --local-ranks, --channels
+```
+
+```python
+import torch, smccl
+comm = smccl.Comm(n_ranks=8, n_channels=2, local_ranks=4)
+x = torch.randn(8, 1 << 20, device="cuda")   # row r = rank r's buffer
+y = torch.empty_like(x)
+comm.all_reduce(x, y, algo="ring", proto="simple")
+comm.wait(timeout_ms=10000)                   # aborts the kernel on timeout
+```
+
+### Communicator split and group calls
+
+Terms follow NCCL. `split(color, key)` creates communicators as
+`ncclCommSplit` with `splitShare` does, for every rank at once: `color[r]` and
+`key[r]` are what rank r would pass. Ranks with the same color form one
+communicator, ordered by key; `smccl.SPLIT_NOCOLOR` leaves a rank out. Each new
+communicator has its own rings, trees and connectors. Its nodes follow the
+parent's: ranks from one node give one node, one rank from each node gives one
+rank per node (so PAT applies). `node[r]` and `local_rank[r]` give rank r's
+node and localRank, as NCCL's `ncclComm::node` and `localRank`; `local_ranks`
+and `n_nodes` are NCCL's `localRanks` and `nNodes`.
+
+Unlike `ncclCommSplit`, smccl needs every new communicator to have the same
+number of ranks on each of its nodes, with each node's ranks consecutive in key
+order, because its topology assumes one localRanks for all nodes. Splits by node
+and by localRank always satisfy this.
+
+The target system shape, 8 GPUs per node over NVLink with nodes over the
+network, as 2 nodes of 8:
+
+| Split | color | New communicators | Typical framework use |
+|---|---|---|---|
+| by node | `comm.node` | {0–7}, {8–15} | tensor parallelism, inside a node |
+| by localRank | `comm.local_rank` | {0,8}, {1,9}, …, {7,15} | data parallelism, across nodes |
+
+```python
+comm = smccl.Comm(8, local_ranks=4)                   # 2 nodes of 4 ranks
+by_node = comm.split(color=comm.node)                 # ranks {0-3}, {4-7}
+by_local = comm.split(color=comm.local_rank)          # ranks {0,4}, {1,5}, {2,6}, {3,7}
+x = torch.randn(8, 1 << 20, device="cuda")            # row r = rank r of comm
+y = torch.empty_like(x)
+smccl.all_reduce(by_node, x, y)                       # one group call over both communicators
+smccl.wait(by_node)
+
+z = torch.empty(8, 2 << 20, device="cuda")            # all_gather output, 2 ranks per communicator
+with smccl.group():                                   # group_start() ... group_end()
+    for c in by_local:
+        c.all_gather(c.rows(x), c.rows(z), algo="pat")  # rows(): the rows of c's ranks
+```
+
+In a group call, collectives on different communicators split from the same
+root communicator are fused into one cooperative launch when they use the same
+kernel, launch shape and stream: `blockIdx.y` runs over the ranks of each
+communicator in turn. Collectives that exceed the co-resident CTA limit are
+spread over several launches. Two collectives on the same communicator go to
+separate launches, in order. Communicators split from one root share the abort
+flag: a timeout aborts and invalidates all of them.
+
+Kernel arguments are staged in pinned memory slots, shared by the communicators
+of one root, that rotate. A slot is overwritten only after its last launch
+completes, so communicators can be used on different streams; a launch whose
+arguments already sit in a slot used on the same stream skips the copy.
+
+### NCCL application code
+
+Code written for NCCL runs on smccl unchanged: `csrc/nccl_api.cu` implements
+NCCL's API on smccl, and `csrc/launcher.cu` plays the launcher. The application
+is compiled with its `main` renamed (`-Dmain=ncclAppMain`) and linked with the
+launcher, which runs one thread per rank in one process (NCCL's multi-thread
+mode) and gives each thread the environment a launcher gives one process:
+`RANK`, `LOCAL_RANK`, `WORLD_SIZE`, `LOCAL_WORLD_SIZE` and `NCCL_COMM_ID`. All
+ranks use the one GPU (`cudaSetDevice` selects device 0).
+
+```
+./build/nccl_app --ranks 16 --local-ranks 8                         # 2 nodes of 8
+NCCL_ALGO=Tree,Ring NCCL_PROTO=LL ./build/test_nccl_api --ranks 8 --local-ranks 4
+```
+
+- **Supported calls:** `ncclGetUniqueId`, `ncclCommInitRank`, `ncclCommSplit`
+  (including `NCCL_SPLIT_NOCOLOR`), `ncclCommCount`, `ncclCommUserRank`,
+  `ncclCommCuDevice`, `ncclCommFinalize`, `ncclCommDestroy`,
+  `ncclGroupStart/End`, `ncclAllReduce`, `ncclAllGather`, `ncclReduceScatter`,
+  `ncclBroadcast`, `ncclReduce`, `ncclGetErrorString`, `ncclGetLastError`,
+  `ncclGetVersion`; `ncclFloat` with `ncclSum` only.
+- **Matching ranks:** init and split block until every rank has called them.
+  For a collective, each rank leaves its buffers and stream under a short lock
+  and makes no CUDA call; the last rank to issue it launches it for all ranks.
+  If every rank passed the same stream, the kernel goes on that stream with no
+  events. Otherwise it goes on rank 0's stream, which waits for an event each
+  other rank recorded on its own stream; each other rank's stream then waits
+  for the launch. Calls return once the launch is queued, before the
+  collective runs, as in NCCL.
+- **Green contexts:** with `SMCCL_GREEN_CTX=1`, each rank gets a CUDA green
+  context, its own set of SMs, and launches its own kernel (its channels only)
+  on a stream of that context, as NCCL launches one kernel per rank. Ranks
+  still meet on the host at an atomic counter before launching, then launch at
+  the same time; none waits for another to launch. Without that meeting a
+  rank's kernel could spin on a rank whose thread is in a CUDA call that waits
+  for the GPU (`cudaMalloc` does on GB10), a deadlock. Collectives on stream 0
+  use the launch for all ranks above. Each rank must pass a stream of its own.
+  The SMs are split into equal sets in steps of 8 (B200: 2 ranks get 72 SMs
+  each; GB10 fits at most 4 ranks), and each set must hold the rank's
+  channels. The launcher sets `CUDA_MODULE_LOADING=EAGER` and
+  `CUDA_DEVICE_MAX_CONNECTIONS=32` unless they are set: a kernel's first-launch
+  module load waits behind running kernels, and a rank's kernel queued behind
+  another stream's wait on the same hardware queue might never start.
+- **Process per rank:** with `SMCCL_PROCS=1`, the launcher runs each rank as a
+  process of its own: it runs itself again per rank, with fork and exec, so
+  profilers follow the ranks. This is NCCL's usual one-process-per-rank mode.
+  - **MPS:** run it under MPS (`nvidia-cuda-mps-control -d`). Without MPS the
+    processes take turns on the GPU, and the launcher warns.
+  - **Kernels:** each process holds one rank of each communicator and launches
+    only that rank's kernel, as with green contexts. With `SMCCL_GREEN_CTX=1`
+    as well, the kernel goes on the rank's green context. Otherwise it goes on
+    the caller's stream, and `CUDA_MPS_ACTIVE_THREAD_PERCENTAGE` can limit
+    each process's share of the SMs.
+  - **Shared state:** rank 0 of each communicator allocates the connection
+    memory, and the other ranks open it with CUDA IPC (`smcclCommCreateExt`).
+    Each process builds its own device structs.
+  - **Meeting:** the ranks meet in a POSIX shared memory segment named after
+    the unique id: at init, at split, before each collective and at destroy.
+  - **Why:** on B200 the proxy all_reduce was 3 µs faster per call this way
+    (see "Where the time goes" in NCCL_vs_smccl_on_B200.md).
+  - **Launcher settings:** `CUDA_MODULE_LOADING=EAGER` is set unless it is
+    already set. `CUDA_DEVICE_MAX_CONNECTIONS` is left alone: at 32 per
+    process, 4 MPS clients exhausted the MPS server on GB10.
+- **Group calls:** operations are issued at `ncclGroupEnd` before any is
+  waited for, so ranks may order operations on different communicators
+  differently inside a group call, as NCCL allows. They are launched one per
+  communicator, not fused.
+- **Algorithm and protocol:** `NCCL_ALGO` (Ring, Tree, PAT) and `NCCL_PROTO`
+  (Simple, LL, LL128) are lists of allowed choices, as in NCCL; each collective
+  uses the first allowed pair it supports (NCCL's tuner would choose by cost).
+  Default: Ring, Simple. `SMCCL_NCHANNELS` sets nChannels (default 1).
+- **CPUs:** `SMCCL_RANK_CPUS="0-3;4-7"` gives each rank thread its own CPU set
+  (rank r takes the r-th list), as taskset would per process. Rank threads are
+  named `smccl rank <r>`.
+- **Nodes:** `ncclCommInitRank` takes localRanks from `LOCAL_WORLD_SIZE`; NCCL
+  derives it from host hashes.
+- **Checked:** `tests/test_nccl_api.cu` (every collective, in-place all-reduce,
+  a group call issued in different orders by different ranks, splits by node
+  and by localRank), 63 runs: 9 shapes from 1 rank to 24 ranks (including one
+  rank per node and one node) × 7 `NCCL_ALGO`/`NCCL_PROTO` settings.
+
+### Benchmark: NCCL vs smccl
+
+`examples/nccl_perf.cu` is NCCL application code that times collectives over a
+size sweep, with nccl-tests' definitions of size, algbw and busbw (time: the
+slowest rank's mean per call). Built against NCCL it runs one process per GPU;
+built as `build/nccl_perf` it runs on smccl.
+
+`make nccl-native` builds the same two programs against real NCCL as
+`build/nccl_app_nccl` and `build/nccl_perf_nccl` (NCCL from the active Python
+environment's `nvidia-nccl` wheel, or `NCCL_HOME`). Run them one process per
+GPU with the launcher's variables, e.g. for rank 0 of 2:
+`RANK=0 WORLD_SIZE=2 LOCAL_RANK=0 LOCAL_WORLD_SIZE=2 NCCL_COMM_ID=127.0.0.1:29500 ./build/nccl_perf_nccl`.
+
+`modal/nccl_perf_modal.py` runs it on Modal: NCCL 2.32.3 (the version smccl's
+device code comes from) on 2 and 4 GPUs, one process per GPU, and smccl on one
+GPU with the same rank counts and a choice of channel counts. It prints a
+side-by-side table and saves the output in `modal/results/`.
+
+```
+conda activate rsi                      # the env with the modal client
+modal run modal/nccl_perf_modal.py::main      # B200; SMCCL_MODAL_GPU=H100 for H100
+modal run modal/nccl_perf_modal.py::main --gpus 4 --channels 8,32 --protos LL --colls all_reduce
+modal run modal/nccl_perf_modal.py::profile   # Nsight Systems: all_reduce, 2 ranks, Ring/LL
+modal run modal/nccl_perf_modal.py::profile --max-bytes 8   # only the 8-byte all_reduce
+modal run modal/nccl_perf_modal.py::profile --max-bytes 8 --partition both   # also with 4 CPUs per rank, partitioned
+modal run modal/nccl_perf_modal.py::profile --max-bytes 8 --same --rounds 3   # NCCL and smccl in one container
+modal run modal/nccl_perf_modal.py::green_ctx   # green-context sanity check (tests/green_ctx_probe.cu)
+```
+
+What the comparison measures: NCCL's numbers are NVLink between GPUs; smccl's
+are SMs of one GPU exchanging data through its own L2 and memory, so bandwidth
+and latency differ by design (see "Differences from NCCL"). The NCCL rows
+include NCCL's own report of its channel count, to pick comparable smccl
+channel counts. Through the NCCL API, each smccl collective also includes the
+ranks' host threads meeting once per call. Small all-reduces at 2 ranks take
+about 6-11 us per call on GB10 (Ring/LL, 8 channels, 500 iterations), of which
+the kernel is about 4 us.
+
+## Supported
+
+- Collectives: all_reduce (ring, tree), all_gather and reduce_scatter (ring,
+  PAT), broadcast, reduce (ring).
+- PAT runs NCCL's one-rank-per-node path: `local_ranks=1`, Simple only.
+- Protocols: Simple, LL, LL128.
+- Every NCCL data type (int8 to fp8; fp8 needs a build for sm_90 or later)
+  and built-in reduction operator (sum, prod, max, min, avg), as NCCL builds
+  them: AllGather and Broadcast move bytes; signed integers share the
+  unsigned kernels. Python: `op="sum"` etc. on any collective.
+- NCCL API layer: what nccl-tests uses on its default path (see
+  `csrc/nccl_api.cu`); point-to-point, windows, the device API and user
+  reduction operators return `ncclInvalidUsage`.
+- One-rank communicators: every collective is a copy, as in NCCL.
+- `nRanks * nChannels <= 48` on GB10 (cooperative launch rejects larger
+  grids); for a fused group call, the sum over its communicators.
+- Communicator split and fused group calls (`tests/test_split.py`).
+
+## Results on GB10 (sm_121, 48 SMs)
+
+`tests/test_collectives.py`: 1142 cases, 0 failures. Shapes (nRanks, nChannels,
+localRanks): (1,1,1) (2,1,2) (4,1,4) (8,1,8) (8,2,4) (12,4,4) (24,2,6) (48,1,8) (8,1,1)
+(13,1,1) (16,2,1); counts 1 to 4M+5 elements.
+
+`bench/bench.py --ranks 8 --channels 1`, all_reduce, busbw GB/s:
+
+| size | ring/LL | ring/LL128 | ring/Simple | tree/LL | tree/LL128 | tree/Simple |
+|---|---|---|---|---|---|---|
+| 32 KB | 3.29 | 1.60 | 1.71 | 2.75 | 2.13 | 1.36 |
+| 512 KB | 8.69 | 9.54 | 10.68 | 5.16 | 9.19 | 3.51 |
+| 2 MB | 6.68 | 11.46 | 15.49 | 5.60 | 10.97 | 8.22 |
+| 32 MB | 7.06 | 9.51 | 9.89 | 5.50 | 8.71 | 11.94 |
+
+Minimum time per call is 17.4 us (ring/LL), measured over back-to-back calls;
+it includes host-side enqueue cost from Python.
+
+`bench/bench.py --ranks 16 --channels 1 --local-ranks 1`, busbw GB/s:
+
+| coll, size | ring/LL | ring/Simple | PAT/Simple |
+|---|---|---|---|
+| all_gather, 32 KB (time, us) | 26.2 | 36.0 | 26.6 |
+| all_gather, 2 MB | 4.34 | 8.15 | 5.03 |
+| all_gather, 32 MB | 4.48 | 4.43 | 3.90 |
+| reduce_scatter, 2 MB | 4.79 | 12.36 | 5.51 |
+| reduce_scatter, 32 MB | 4.72 | 4.55 | 3.83 |
+
+All-reduce on the two communicators of a split by node (nRanks 8,
+localRanks 4), ring/LL, time per call (fused: one group call, one launch; separate: one
+launch per communicator):
+
+| size per rank | fused (us) | separate (us) |
+|---|---|---|
+| 32 KB | 25.7 | 28.9 |
+| 1 MB | 209 | 414 |
+| 4 MB | 997 | 1907 |
+
+## Differences from NCCL
+
+- One ring per channel, order 0..n-1. NCCL searches the topology for rings.
+- Tree: chain inside each node, double binary tree across nodes
+  (`graph/connect.cc` logic, balanced pattern). Channels in the upper half use
+  the second tree.
+- Channel count per call follows NCCL's partition (32 KB minimum traffic per
+  channel); thread counts follow NCCL's defaults (Simple ring 544, LL 512,
+  LL128 640, tree 640). Algorithm and protocol are chosen by the caller; NCCL's
+  tuner is not used.
+- PAT: only the one-rank-per-node path; NCCL's multi-rank-per-node PAT needs NVLS.
+  ReduceScatter with PAT rejects avg: NCCL 2.32's `patReduce` skips the
+  pre/post operator, so NCCL itself returns the sum there.
+- No proxy, network transport, NVLS, CollNet, or user-buffer registration.
+- Nodes affect only topology: every connector is GPU memory, so links between
+  nodes are as fast as links inside a node. A model of network links (NIC
+  bandwidth and latency) is proposed in `plans.md` (M8).
+- Group calls fuse collectives of different communicators into one kernel
+  launch; NCCL launches one kernel per communicator (per GPU). Several
+  collectives on one communicator are not batched into one kernel as NCCL does.
+- Split: every node of a new communicator must have the same localRanks (see above).
+- All ranks share one L2 and one DRAM bus, so bandwidth does not scale with
+  rank count as it does across GPUs.
+- LL128 assumes 128-byte stores are observed as a unit. The tests pass on GB10,
+  but the PTX memory model does not guarantee this for global memory.

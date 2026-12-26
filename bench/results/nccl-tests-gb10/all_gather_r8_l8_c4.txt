@@ -1,0 +1,29 @@
+# nccl-tests version 2.22.0 (826b3e6) nccl-headers=23203 nccl-library=23203
+# Collective test starting: all_gather_perf
+# nThread 1 nGpus 1 minBytes 8 maxBytes 268435456 step: 4(factor) warmup iters: 5 iters: 20 agg iters: 1 validation: 1 graph: 0 unalign: 0
+#
+# Using devices
+#  Rank  0 Group  0 Pid 3977119 on     sprksg device  0 [000f:01:00] NVIDIA GB10
+#
+#                                                              out-of-place                       in-place
+#       size         count      type   redop    root     time   algbw   busbw  #wrong     time   algbw   busbw  #wrong
+#        (B)    (elements)                               (us)  (GB/s)  (GB/s)             (us)  (GB/s)  (GB/s)        
+           0             0     float    none      -1     0.96    0.00    0.00       0     1.15    0.00    0.00       0
+           0             0     float    none      -1     0.99    0.00    0.00       0     1.02    0.00    0.00       0
+         128             4     float    none      -1    62.64    0.00    0.00       0    61.46    0.00    0.00       0
+         512            16     float    none      -1    61.54    0.01    0.01       0    60.73    0.01    0.01       0
+        2048            64     float    none      -1    61.56    0.03    0.03       0    60.78    0.03    0.03       0
+        8192           256     float    none      -1    60.71    0.13    0.12       0    59.95    0.14    0.12       0
+       32768          1024     float    none      -1    62.46    0.52    0.46       0    61.49    0.53    0.47       0
+      131072          4096     float    none      -1    65.59    2.00    1.75       0    64.58    2.03    1.78       0
+      524288         16384     float    none      -1    74.71    7.02    6.14       0    71.00    7.38    6.46       0
+     2097152         65536     float    none      -1   163.49   12.83   11.22       0   150.63   13.92   12.18       0
+     8388608        262144     float    none      -1   718.25   11.68   10.22       0   671.47   12.49   10.93       0
+    33554432       1048576     float    none      -1  3607.41    9.30    8.14       0  3343.48   10.04    8.78       0
+   134217728       4194304     float    none      -1  14010.4    9.58    8.38       0  13427.6   10.00    8.75       0
+# Out of bounds values : 0 OK
+# Avg bus bandwidth    : 3.6912 
+#
+# Collective test concluded: all_gather_perf
+#
+

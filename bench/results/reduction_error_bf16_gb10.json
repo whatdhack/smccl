@@ -1,0 +1,194 @@
+[
+ {
+  "dtype": "bfloat16",
+  "ranks": 8,
+  "local_ranks": 8,
+  "count": 4194304,
+  "method": "round once",
+  "rms_rel": 0.0016627871346203095,
+  "ulp_mean": 0.16107170147056138,
+  "ulp_max": 0.5000000000000001
+ },
+ {
+  "dtype": "bfloat16",
+  "ranks": 8,
+  "local_ranks": 8,
+  "count": 4194304,
+  "method": "sequential",
+  "rms_rel": 0.0036823566899375055,
+  "ulp_mean": 0.3939561271490817,
+  "ulp_max": 5.5
+ },
+ {
+  "dtype": "bfloat16",
+  "ranks": 8,
+  "local_ranks": 8,
+  "count": 4194304,
+  "method": "fp32 then round",
+  "rms_rel": 0.0016627871346203095,
+  "ulp_mean": 0.16107170147056138,
+  "ulp_max": 0.5000000000000001
+ },
+ {
+  "dtype": "bfloat16",
+  "ranks": 8,
+  "local_ranks": 8,
+  "count": 4194304,
+  "method": "ring/simple",
+  "ranks_agree": true,
+  "rms_rel": 0.003678503568479669,
+  "ulp_mean": 0.393786781909526,
+  "ulp_max": 4.6875
+ },
+ {
+  "dtype": "bfloat16",
+  "ranks": 8,
+  "local_ranks": 8,
+  "count": 4194304,
+  "method": "ring/ll",
+  "ranks_agree": true,
+  "rms_rel": 0.0036792941570302413,
+  "ulp_mean": 0.39373943444887516,
+  "ulp_max": 4.75
+ },
+ {
+  "dtype": "bfloat16",
+  "ranks": 8,
+  "local_ranks": 8,
+  "count": 4194304,
+  "method": "ring/ll128",
+  "ranks_agree": true,
+  "rms_rel": 0.0036811725286423676,
+  "ulp_mean": 0.39404953348464744,
+  "ulp_max": 4.75
+ },
+ {
+  "dtype": "bfloat16",
+  "ranks": 8,
+  "local_ranks": 8,
+  "count": 4194304,
+  "method": "tree/simple",
+  "ranks_agree": true,
+  "rms_rel": 0.0036783395516253132,
+  "ulp_mean": 0.39389334784890195,
+  "ulp_max": 5.0
+ },
+ {
+  "dtype": "bfloat16",
+  "ranks": 8,
+  "local_ranks": 8,
+  "count": 4194304,
+  "method": "tree/ll",
+  "ranks_agree": true,
+  "rms_rel": 0.0036783395516253132,
+  "ulp_mean": 0.39389334784890195,
+  "ulp_max": 5.0
+ },
+ {
+  "dtype": "bfloat16",
+  "ranks": 8,
+  "local_ranks": 8,
+  "count": 4194304,
+  "method": "tree/ll128",
+  "ranks_agree": true,
+  "rms_rel": 0.0036783395516253132,
+  "ulp_mean": 0.39389334784890195,
+  "ulp_max": 5.0
+ },
+ {
+  "dtype": "bfloat16",
+  "ranks": 16,
+  "local_ranks": 8,
+  "count": 4194304,
+  "method": "round once",
+  "rms_rel": 0.0016626843134943485,
+  "ulp_mean": 0.18541445465946538,
+  "ulp_max": 0.5000000000000001
+ },
+ {
+  "dtype": "bfloat16",
+  "ranks": 16,
+  "local_ranks": 8,
+  "count": 4194304,
+  "method": "sequential",
+  "rms_rel": 0.005029650963836773,
+  "ulp_mean": 0.6637573447269034,
+  "ulp_max": 9.8125
+ },
+ {
+  "dtype": "bfloat16",
+  "ranks": 16,
+  "local_ranks": 8,
+  "count": 4194304,
+  "method": "fp32 then round",
+  "rms_rel": 0.0016626843134943485,
+  "ulp_mean": 0.18541445465946538,
+  "ulp_max": 0.5000000000000001
+ },
+ {
+  "dtype": "bfloat16",
+  "ranks": 16,
+  "local_ranks": 8,
+  "count": 4194304,
+  "method": "ring/simple",
+  "ranks_agree": true,
+  "rms_rel": 0.005029259922225815,
+  "ulp_mean": 0.6632240592735315,
+  "ulp_max": 8.953125
+ },
+ {
+  "dtype": "bfloat16",
+  "ranks": 16,
+  "local_ranks": 8,
+  "count": 4194304,
+  "method": "ring/ll",
+  "ranks_agree": true,
+  "rms_rel": 0.00503123209061605,
+  "ulp_mean": 0.6636682705548225,
+  "ulp_max": 10.09375
+ },
+ {
+  "dtype": "bfloat16",
+  "ranks": 16,
+  "local_ranks": 8,
+  "count": 4194304,
+  "method": "ring/ll128",
+  "ranks_agree": true,
+  "rms_rel": 0.005029259922225815,
+  "ulp_mean": 0.6632240592735315,
+  "ulp_max": 8.953125
+ },
+ {
+  "dtype": "bfloat16",
+  "ranks": 16,
+  "local_ranks": 8,
+  "count": 4194304,
+  "method": "tree/simple",
+  "ranks_agree": true,
+  "rms_rel": 0.004099329586280771,
+  "ulp_mean": 0.5843638106243958,
+  "ulp_max": 8.375
+ },
+ {
+  "dtype": "bfloat16",
+  "ranks": 16,
+  "local_ranks": 8,
+  "count": 4194304,
+  "method": "tree/ll",
+  "ranks_agree": true,
+  "rms_rel": 0.004099329586280771,
+  "ulp_mean": 0.5843638106243958,
+  "ulp_max": 8.375
+ },
+ {
+  "dtype": "bfloat16",
+  "ranks": 16,
+  "local_ranks": 8,
+  "count": 4194304,
+  "method": "tree/ll128",
+  "ranks_agree": true,
+  "rms_rel": 0.004099329586280771,
+  "ulp_mean": 0.5843638106243958,
+  "ulp_max": 8.375
+ }
+]

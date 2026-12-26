@@ -1,0 +1,16 @@
+SMCCL
+Copyright 2026 Subrata Goswami
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes software developed by NVIDIA Corporation:
+
+NCCL 2.32.3 (https://github.com/NVIDIA/nccl)
+    third_party/nccl contains files copied verbatim from NCCL. The exact
+    commit is in third_party/nccl/UPSTREAM. They are licensed under the terms
+    in third_party/nccl/LICENSE.txt.
+    Parts of csrc/comm.cu are copied from NCCL's src/enqueue.cc and modified.
+    They are marked "from enqueue.cc" in the source.
+
+NVIDIA, NCCL and CUDA are trademarks of NVIDIA Corporation. SMCCL is not
+affiliated with or endorsed by NVIDIA Corporation.

@@ -1,0 +1,25 @@
+NVIDIA GB10, 580.95.05, Default
+== round 1
+1 process, cooperative kernel                min    7.23  max  1629.15  median  18.43  avg  45.27  sd 125.70 us | SMs per rank 48 / 48, same SM ids 48 | rank 1 ran while rank 0 held all its SMs: no (950.78 ms) | all_reduce CTAs: SM ids 8 / 8, in both 0, calls with an SM id in both ranks 0 of 2000  ok
+1 process, green contexts                    min    6.85  max   862.87  median  14.52  avg  22.93  sd  53.96 us | SMs per rank 24 / 24, same SM ids 0 | rank 1 ran while rank 0 held all its SMs: yes (0.62 ms) | all_reduce CTAs: SM ids 8 / 8, in both 0, calls with an SM id in both ranks 0 of 2000  ok
+2 processes, green contexts                  min    9.38  max   379.41  median  14.24  avg  15.36  sd  13.87 us | SMs per rank 24 / 24, same SM ids 24 | rank 1 ran while rank 0 held all its SMs: yes (0.49 ms) | all_reduce CTAs: SM ids 8 / 8, in both 8, calls with an SM id in both ranks 2000 of 2000  ok
+2 processes, whole GPU, MPS limit 50%        min    6.38  max   697.35  median  16.22  avg  19.15  sd  29.71 us | SMs per rank 24 / 24, same SM ids 24 | rank 1 ran while rank 0 held all its SMs: yes (1.37 ms) | all_reduce CTAs: SM ids 8 / 8, in both 8, calls with an SM id in both ranks 2000 of 2000  ok
+1 process, green contexts                    min    6.70  max  1244.41  median  18.82  avg  22.27  sd  47.04 us | SMs per rank 24 / 24, same SM ids 24 | rank 1 ran while rank 0 held all its SMs: yes (0.76 ms) | all_reduce CTAs: SM ids 16 / 16, in both 16, calls with an SM id in both ranks 0 of 2000  ok
+== round 2
+1 process, green contexts                    min    6.80  max   861.43  median  19.02  avg  25.81  sd  50.31 us | SMs per rank 24 / 24, same SM ids 0 | rank 1 ran while rank 0 held all its SMs: yes (1.00 ms) | all_reduce CTAs: SM ids 8 / 8, in both 0, calls with an SM id in both ranks 0 of 2000  ok
+2 processes, green contexts                  min    6.53  max  1685.89  median  16.50  avg  59.19  sd 144.52 us | SMs per rank 24 / 24, same SM ids 24 | rank 1 ran while rank 0 held all its SMs: yes (0.20 ms) | all_reduce CTAs: SM ids 8 / 8, in both 8, calls with an SM id in both ranks 2000 of 2000  ok
+2 processes, whole GPU, MPS limit 50%        min    7.12  max  1118.95  median  12.51  avg  21.93  sd  56.84 us | SMs per rank 24 / 24, same SM ids 24 | rank 1 ran while rank 0 held all its SMs: yes (1.12 ms) | all_reduce CTAs: SM ids 8 / 8, in both 8, calls with an SM id in both ranks 2000 of 2000  ok
+1 process, green contexts                    min    7.14  max  1088.41  median  14.82  avg  56.27  sd 135.63 us | SMs per rank 24 / 24, same SM ids 24 | rank 1 ran while rank 0 held all its SMs: yes (0.94 ms) | all_reduce CTAs: SM ids 16 / 16, in both 16, calls with an SM id in both ranks 0 of 2000  ok
+1 process, cooperative kernel                min    7.44  max   842.66  median  19.84  avg  25.21  sd  45.56 us | SMs per rank 48 / 48, same SM ids 48 | rank 1 ran while rank 0 held all its SMs: no (951.24 ms) | all_reduce CTAs: SM ids 8 / 8, in both 0, calls with an SM id in both ranks 0 of 2000  ok
+== round 3
+2 processes, green contexts                  min    6.26  max  1532.91  median  11.68  avg  69.50  sd 146.89 us | SMs per rank 24 / 24, same SM ids 24 | rank 1 ran while rank 0 held all its SMs: yes (0.82 ms) | all_reduce CTAs: SM ids 8 / 8, in both 8, calls with an SM id in both ranks 2000 of 2000  ok
+2 processes, whole GPU, MPS limit 50%        min    9.65  max   339.52  median  13.69  avg  16.32  sd  19.12 us | SMs per rank 24 / 24, same SM ids 24 | rank 1 ran while rank 0 held all its SMs: yes (1.22 ms) | all_reduce CTAs: SM ids 8 / 8, in both 8, calls with an SM id in both ranks 2000 of 2000  ok
+1 process, green contexts                    min    7.04  max   517.46  median  18.29  avg  20.28  sd  21.71 us | SMs per rank 24 / 24, same SM ids 24 | rank 1 ran while rank 0 held all its SMs: yes (0.69 ms) | all_reduce CTAs: SM ids 16 / 16, in both 16, calls with an SM id in both ranks 0 of 2000  ok
+1 process, cooperative kernel                min    6.08  max   356.98  median  15.02  avg  15.46  sd  10.36 us | SMs per rank 48 / 48, same SM ids 48 | rank 1 ran while rank 0 held all its SMs: no (951.15 ms) | all_reduce CTAs: SM ids 8 / 8, in both 0, calls with an SM id in both ranks 0 of 2000  ok
+1 process, green contexts                    min    7.22  max  1238.09  median  18.82  avg  29.17  sd  70.48 us | SMs per rank 24 / 24, same SM ids 0 | rank 1 ran while rank 0 held all its SMs: yes (0.77 ms) | all_reduce CTAs: SM ids 8 / 8, in both 0, calls with an SM id in both ranks 0 of 2000  ok
+== pooled over 3 rounds, both ranks (us)
+coop         n=12000 min=6.08 max=1629.15 median=18.10 avg=28.65 sd=78.40
+green        n=12000 min=6.80 max=1238.09 median=17.57 avg=25.97 sd=58.96
+mps_green2   n=12000 min=6.26 max=1685.89 median=15.47 avg=48.01 sd=121.52
+mps_pct50    n=12000 min=6.38 max=1118.95 median=13.74 avg=19.13 sd=38.71
+mps_green1   n=12000 min=6.70 max=1244.41 median=18.02 avg=32.94 sd=85.43
