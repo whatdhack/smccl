@@ -109,8 +109,9 @@ scripts/nccl_ep.sh 4 ep_test -a ll -d 2048           # GB10 has too little share
 
 ## Paper and citation
 
-*SMCCL: Multi-Rank NCCL on a Single GPU* describes the design, the validation
-and the calibration against real NCCL on B200. Measurements are in
+The paper, [*SMCCL: Multi-Rank NCCL on a Single GPU*](https://arxiv.org/abs/2612.43155)
+(arXiv:2612.43155), describes the design, the validation and the calibration
+against real NCCL on B200. Its line numbers refer to the tag `v1.0`. Measurements are in
 `NCCL_vs_smccl_on_B200.md`, and raw data is in `modal/results/` and
 `bench/results/`. In the `step_*.json` files, the variant `dense` is the model
 without parallelism, which `bench/step_bench.py` now calls `unsharded`. `python paper/figures/make_figures.py modal/results` redraws
@@ -121,7 +122,10 @@ the paper's latency and calibration figures (it needs matplotlib).
   author = {Subrata Goswami},
   title  = {{SMCCL}: Multi-Rank {NCCL} on a Single {GPU}},
   year   = {2026},
-  url    = {https://github.com/whatdhack/smccl}
+  eprint = {2612.43155},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.DC},
+  url    = {https://arxiv.org/abs/2612.43155}
 }
 ```
 
